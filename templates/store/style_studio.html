@@ -1,0 +1,368 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#08090b" />
+    <meta
+      name="description"
+      content="Discover your style with NEXSTEP Style Studio."
+    />
+
+    <title>Style Studio | NEXSTEP</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="{% static 'store/css/style.css' %}" />
+    <link
+      rel="stylesheet"
+      href="{% static 'store/css/style-studio.css' %}?v=1"
+    />
+
+    <script
+      type="module"
+      src="{% static 'store/js/style-studio.js' %}?v=2"
+    ></script>
+  </head>
+
+  <body class="studio-page">
+    <!-- ======================================
+         HEADER
+    ======================================= -->
+
+    <header class="studio-header">
+      <a href="{% url 'store:home' %}" class="studio-brand">
+        <span class="studio-brand-mark">N</span>
+        <span>NEXSTEP<sup>™</sup></span>
+      </a>
+
+      <div class="studio-header-right">
+        <span>STYLE STUDIO / 001</span>
+
+        <a href="{% url 'store:home' %}" class="studio-back">
+          ← Back to store
+        </a>
+      </div>
+    </header>
+
+    <main class="studio-main">
+      <!-- ======================================
+             01 / AI UPLOAD — FIRST SECTION
+        ======================================= -->
+
+      <section class="studio-workspace">
+        <!-- Upload panel -->
+
+        <div class="studio-upload-panel">
+          <div class="studio-panel-heading">
+            <div>
+              <p class="studio-kicker">01 / YOUR OUTFIT</p>
+              <h2>Bring your look.</h2>
+            </div>
+
+            <span class="studio-step">01</span>
+          </div>
+
+          <!-- Image upload area -->
+
+          <label class="studio-dropzone" id="studioDropzone" for="outfitFile">
+            <input
+              type="file"
+              id="outfitFile"
+              accept="image/jpeg,image/png,image/webp"
+              class="studio-file-input"
+            />
+
+            <div class="studio-upload-prompt" id="uploadPrompt">
+              <div class="studio-upload-icon">＋</div>
+
+              <h3>Drop your outfit here</h3>
+
+              <p>or click to browse your images</p>
+
+              <span>JPG · PNG · WEBP · MAX 8 MB</span>
+            </div>
+
+            <img
+              id="previewImage"
+              class="studio-preview"
+              alt="Your selected outfit preview"
+              hidden
+            />
+          </label>
+
+          <!-- Selected image information -->
+
+          <div class="studio-file-info">
+            <span id="fileName">No image selected</span>
+
+            <button id="removeImage" type="button" hidden>
+              Remove image ×
+            </button>
+          </div>
+
+          <!-- AI analysis button -->
+
+          <button
+            class="studio-analyse-button"
+            id="analyseButton"
+            type="button"
+            disabled
+          >
+            Analyse my outfit <span>↗</span>
+          </button>
+
+          <p
+            class="studio-status"
+            id="studioStatus"
+            role="status"
+            aria-live="polite"
+          >
+            Upload an outfit to begin.
+          </p>
+
+          <p class="studio-privacy">
+            Your image is analysed in your browser. It is not uploaded to the
+            NEXSTEP server.
+          </p>
+        </div>
+
+        <!-- Style process information -->
+
+        <div class="studio-info-panel">
+          <p class="studio-kicker">THE STYLE PROCESS</p>
+
+          <div class="studio-info-item">
+            <span>01</span>
+
+            <div>
+              <h3>Visual understanding</h3>
+
+              <p>
+                The image model compares your outfit against different styling
+                descriptions.
+              </p>
+            </div>
+          </div>
+
+          <div class="studio-info-item">
+            <span>02</span>
+
+            <div>
+              <h3>Season and occasion</h3>
+
+              <p>
+                Explore possible seasonal and occasion matches based on the
+                visual style.
+              </p>
+            </div>
+          </div>
+
+          <div class="studio-info-item">
+            <span>03</span>
+
+            <div>
+              <h3>Find your next piece</h3>
+
+              <p>Browse available pieces from the NEXSTEP catalogue.</p>
+            </div>
+          </div>
+
+          <div class="studio-note">
+            <span>✳</span>
+
+            <p>
+              Style recommendations are suggestions, not weather forecasts or
+              professional advice.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================
+             02 / AI ANALYSIS RESULTS
+             Appears after clicking Analyse
+        ======================================= -->
+
+      <section class="studio-results" id="analysisResults" hidden>
+        <div class="studio-results-heading">
+          <div>
+            <p class="studio-kicker">02 / THE ANALYSIS</p>
+            <h2>Your style, <em>decoded.</em></h2>
+          </div>
+
+          <span class="studio-result-label"> AI STYLE REPORT </span>
+        </div>
+
+        <div class="studio-result-grid">
+          <!-- Style direction -->
+
+          <article class="studio-result-card">
+            <span>01 / STYLE DIRECTION</span>
+
+            <h3>Outfit type</h3>
+
+            <div id="styleResults"></div>
+
+            <p class="studio-result-description" id="styleInsight"></p>
+          </article>
+
+          <!-- Season suitability -->
+
+          <article class="studio-result-card">
+            <span>02 / SEASON MATCH</span>
+
+            <h3>Season suitability</h3>
+
+            <div id="seasonResults"></div>
+
+            <p class="studio-result-description" id="seasonInsight"></p>
+          </article>
+
+          <!-- Occasion -->
+
+          <article class="studio-result-card">
+            <span>03 / OCCASION MATCH</span>
+
+            <h3>Where to wear it</h3>
+
+            <div id="occasionResults"></div>
+
+            <p class="studio-result-description" id="occasionInsight"></p>
+          </article>
+
+          <!-- Colour palette -->
+
+          <article class="studio-result-card">
+            <span>04 / COLOUR DIRECTION</span>
+
+            <h3>Colour palette</h3>
+
+            <div id="paletteResults"></div>
+
+            <p class="studio-result-description" id="paletteInsight"></p>
+          </article>
+        </div>
+
+        <p class="studio-disclaimer">
+          AI similarity scores indicate how closely the image matches the
+          selected descriptions. They are not guaranteed accuracy percentages.
+        </p>
+      </section>
+
+      <!-- ======================================
+             03 / EDITORIAL FASHION MODEL
+        ======================================= -->
+
+      <section class="studio-intro">
+        <!-- Real fashion photograph -->
+
+        <div class="studio-hero-model" aria-hidden="true">
+          <img
+            src="{% static 'store/images/style-studio-model.jpg' %}"
+            alt=""
+            fetchpriority="high"
+          />
+        </div>
+
+        <p class="studio-kicker">NEXSTEP / INTELLIGENT STYLING</p>
+
+        <h1>
+          YOUR FIT.<br />
+          <em>YOUR DIRECTION.</em>
+        </h1>
+
+        <p class="studio-description">
+          Upload an outfit. Discover the season, occasion and style direction
+          that bring your look together.
+        </p>
+
+        <div class="studio-intro-meta">
+          <span>01 / UPLOAD</span>
+          <span>02 / ANALYSE</span>
+          <span>03 / DISCOVER</span>
+        </div>
+      </section>
+
+      <!-- ======================================
+             04 / NEXSTEP PRODUCT RECOMMENDATIONS
+        ======================================= -->
+
+      <section class="studio-products" id="studioProducts" hidden>
+        <div class="studio-results-heading">
+          <div>
+            <p class="studio-kicker">03 / THE NEXSTEP EDIT</p>
+            <h2>Complete the <em>fit.</em></h2>
+          </div>
+
+          <a href="{% url 'store:home' %}#products"> Explore all products ↗ </a>
+        </div>
+
+        <div class="studio-product-grid" id="studioProductGrid">
+          {% for product in studio_products %}
+
+          <a
+            class="studio-product-card"
+            href="{% url 'store:product_detail' slug=product.slug %}"
+            data-studio-product
+            data-category="{{ product.category }}"
+            data-name="{{ product.name|lower|escape }}"
+            data-type="{{ product.type|lower|escape }}"
+            data-colours="{{ product.colours_json|escape }}"
+          >
+            <div class="studio-product-image">
+              {% if product.image_url %}
+
+              <img
+                src="{{ product.image_url }}"
+                alt="{{ product.name }}"
+                loading="lazy"
+              />
+
+              {% else %}
+
+              <span>NEXSTEP</span>
+
+              {% endif %}
+            </div>
+
+            <div class="studio-product-meta">
+              <div>
+                <span>{{ product.type }}</span>
+
+                <h3>{{ product.name }}</h3>
+              </div>
+
+              <strong> ₹{{ product.price_display }} </strong>
+            </div>
+          </a>
+
+          {% empty %}
+
+          <p class="studio-no-products">
+            No in-stock products are available yet.
+          </p>
+
+          {% endfor %}
+        </div>
+      </section>
+    </main>
+
+    <!-- ======================================
+         FOOTER
+    ======================================= -->
+
+    <footer class="studio-footer">
+      <span>NEXSTEP™ / STYLE STUDIO</span>
+
+      <a href="{% url 'store:home' %}"> RETURN TO NEXSTEP ↑ </a>
+    </footer>
+  </body>
+</html>

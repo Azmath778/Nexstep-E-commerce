@@ -1,0 +1,101 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090b">
+  <title>{{ product.name }} — NEXSTEP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'store/css/style.css' %}?v=3">
+  <script src="{% static 'store/js/main.js' %}?v=3" defer></script>
+</head>
+<body id="pageTop"
+  data-cart-state-url="{% url 'store:cart_state' %}"
+  data-cart-add-url="{% url 'store:cart_add' %}"
+  data-cart-update-url="{% url 'store:cart_update' %}"
+  data-cart-remove-url="{% url 'store:cart_remove' %}"
+>
+  <form id="csrfTokenForm" hidden>{% csrf_token %}</form>
+  <div class="custom-cursor" id="nexstepCursor" aria-hidden="true"><span class="cursor-dot" id="nexstepCursorDot"></span><span class="cursor-ring" id="nexstepCursorRing"><span id="nexstepCursorLabel"></span></span></div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <div class="announcement-bar"><span class="announcement-pulse"></span><span>THE NEXSTEP DROP IS LIVE</span><span class="announcement-divider">/</span><span>COMPLIMENTARY SHIPPING ON ORDERS ABOVE ₹999</span></div>
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="{% url 'store:home' %}" aria-label="NEXSTEP home"><span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 64 64" role="img" aria-label="NEXSTEP geometric N monogram" xmlns="http://www.w3.org/2000/svg">
+  <path d="M32 3.5 58 18.5v27L32 60.5 6 45.5v-27L32 3.5Z" fill="rgba(200,16,46,.10)" stroke="#ff3048" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M17 46V18h8.2l13.6 17.1V18H47v28h-8.1L25.2 28.8V46H17Z" fill="#f5f0ea"/>
+  <path d="M17 46h8.2" stroke="#ff3048" stroke-width="2.2" stroke-linecap="square"/>
+</svg></span><span>NEXSTEP<sup>™</sup></span></a>
+      <button class="icon-button mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-label="Open menu" aria-controls="mainNav" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <nav class="main-nav" id="mainNav" aria-label="Main navigation"><a class="nav-link" href="{% url 'store:home' %}">Home</a><a class="nav-link is-active" href="{% url 'store:home' %}#products">Shop</a><a class="nav-link" href="{% url 'store:home' %}#collections">Collections</a><a class="nav-link" href="{% url 'store:home' %}#lookbook">Lookbook</a></nav>
+      <div class="header-actions"><button class="icon-button account-button" type="button" aria-label="Account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.7"/><path d="M4.8 20c.5-4 3-6 7.2-6s6.7 2 7.2 6Z"/></svg></button><button class="icon-button cart-button" id="cartButton" type="button" aria-label="Shopping cart" aria-controls="cartDrawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="9.5" cy="20" r="1.1"/><circle cx="18" cy="20" r="1.1"/></svg><span class="cart-count" id="cartCount">0</span></button></div>
+    </div>
+  </header>
+
+  <main class="detail-page section-shell">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'store:home' %}">Home</a><span>/</span><a href="{% url 'store:home' %}#products">Shop</a><span>/</span><span>{{ product.name }}</span></nav>
+    <section
+      class="product-detail-layout"
+      id="productDetail"
+      data-product-detail
+      data-id="{{ product.id }}"
+      data-stock="{{ product.stock }}"
+      data-name="{{ product.name|escape }}"
+      data-price="{{ product.price }}"
+      data-image="{{ product.image_url|escape }}"
+      data-type="{{ product.type|escape }}"
+      data-category="{{ product.category }}"
+      data-description="{{ product.description|escape }}"
+      data-colours="{{ product.colours_json|escape }}"
+      data-sizes="{{ product.sizes_json|escape }}"
+    >
+      <div class="detail-image-panel reveal-on-scroll{% if product.image_fit == 'contain' %} detail-image-panel--contain{% endif %}">
+        <img src="{{ product.image_url }}" alt="{{ product.name }}" fetchpriority="high">
+        {% if product.tag %}<span class="detail-tag">{{ product.tag }}</span>{% endif %}
+      </div>
+      <div class="detail-information reveal-on-scroll">
+        <p class="section-kicker">NEXSTEP / PRODUCT DETAILS</p>
+        <span class="product-type">{{ product.type }}</span>
+        <h1>{{ product.name }}</h1>
+        <div class="detail-price-row"><strong>₹{{ product.price_display }}</strong>{% if product.old_price %}<del>₹{{ product.old_price_display }}</del>{% endif %}</div>
+        <p class="detail-description">{{ product.description|default:"An everyday essential, selected for the NEXSTEP rotation." }}</p>
+        <div class="detail-stock">{% if product.stock > 0 %}<span class="stock-dot"></span>{{ product.stock }} available{% else %}<span class="stock-dot stock-out"></span>Currently out of stock{% endif %}</div>
+        <div class="detail-option"><div class="option-heading"><strong>Choose size</strong><span>Select your fit</span></div><div class="size-options" id="detailSizeOptions"></div></div>
+        <div class="detail-option"><div class="option-heading"><strong>Available colour</strong><span id="detailColourLabel">Select a colour</span></div><div class="colour-options" id="detailColourOptions"></div></div>
+        <div class="detail-actions"><button class="button button-primary detail-add-button" id="detailAddToCart" type="button" {% if product.stock < 1 %}disabled{% endif %}>Add to bag <span>↗</span></button><button class="product-favorite detail-favorite" type="button" data-wishlist-toggle data-product-id="{{ product.id }}" aria-label="Add {{ product.name }} to wishlist" aria-pressed="false">♡</button></div>
+        <p class="detail-footnote">Free shipping over ₹999 · Checkout is a demo and no payment is processed.</p>
+      </div>
+    </section>
+
+    {% if related_products %}
+    <section class="related-section">
+      <div class="section-heading"><div><p class="section-kicker">KEEP EXPLORING</p><h2>You may also <em>like.</em></h2></div><a class="text-link" href="{% url 'store:home' %}#products">View all products ↗</a></div>
+      <div class="product-grid related-grid">
+        {% for item in related_products %}
+        <article class="product-card" data-product-card data-id="{{ item.id }}" data-stock="{{ item.stock }}" data-name="{{ item.name|lower|escape }}" data-category="{{ item.category }}" data-price="{{ item.price }}" data-old-price="{{ item.old_price|default_if_none:'' }}" data-description="{{ item.description|escape }}" data-image="{{ item.image_url|escape }}" data-type="{{ item.type|escape }}" data-colours="{{ item.colours_json|escape }}" data-sizes="{{ item.sizes_json|escape }}">
+          <div class="product-image-wrap{% if item.image_fit == 'contain' %} product-image-wrap--contain{% endif %}"><button class="product-favorite" type="button" data-wishlist-toggle data-product-id="{{ item.id }}" aria-label="Add {{ item.name }} to wishlist" aria-pressed="false">♡</button><a class="product-image-link" href="{% url 'store:product_detail' slug=item.slug %}"><img src="{{ item.image_url }}" alt="{{ item.name }}" loading="lazy"></a><button class="quick-view-button" type="button" data-quick-view>Quick view <span>↗</span></button></div>
+          <div class="product-meta"><div><span class="product-type">{{ item.type }}</span><a class="product-title-link" href="{% url 'store:product_detail' slug=item.slug %}"><h3>{{ item.name }}</h3></a></div><strong>₹{{ item.price_display }}</strong></div>
+          <a class="product-detail-link" href="{% url 'store:product_detail' slug=item.slug %}">View full details <span>↗</span></a>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+  </main>
+
+  <footer class="site-footer"><div class="footer-main section-shell"><div><a class="brand brand-footer" href="{% url 'store:home' %}"><span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 64 64" role="img" aria-label="NEXSTEP geometric N monogram" xmlns="http://www.w3.org/2000/svg">
+  <path d="M32 3.5 58 18.5v27L32 60.5 6 45.5v-27L32 3.5Z" fill="rgba(200,16,46,.10)" stroke="#ff3048" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M17 46V18h8.2l13.6 17.1V18H47v28h-8.1L25.2 28.8V46H17Z" fill="#f5f0ea"/>
+  <path d="M17 46h8.2" stroke="#ff3048" stroke-width="2.2" stroke-linecap="square"/>
+</svg></span><span>NEXSTEP<sup>™</sup></span></a><p>Step into your next. Footwear, clothing and accessories for the way forward.</p></div><div class="footer-links"><a href="{% url 'store:home' %}#products">Shop all</a><a href="{% url 'store:home' %}#collections">Collections</a><a href="{% url 'store:home' %}#lookbook">Lookbook</a></div></div><div class="footer-bottom section-shell"><span>© 2026 NEXSTEP. All rights reserved.</span><span>Demo storefront.</span><a href="#pageTop" data-scroll-top>Back to top ↑</a></div></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="modal-backdrop" id="quickViewModal" aria-hidden="true"><section class="quick-modal" role="dialog" aria-modal="true" aria-labelledby="modalProductName"><button class="modal-close" type="button" aria-label="Close quick view">×</button><div class="modal-image"><img id="modalImage" src="" alt="Selected product"></div><div class="modal-content"><p class="section-kicker">NEXSTEP SELECT</p><span class="modal-type" id="modalType"></span><h2 id="modalProductName"></h2><p class="modal-price" id="modalPrice"></p><p class="modal-description" id="modalDescription"></p><div class="modal-option" id="modalSizeOption"><div class="option-heading"><strong>Choose size</strong><span>Select your fit</span></div><div class="size-options" id="modalSizeOptions"></div></div><div class="modal-option"><div class="option-heading"><strong>Available colour</strong><span id="modalColourLabel"></span></div><div class="colour-options" id="modalColourOptions"></div></div><button class="button button-primary modal-add" id="modalAddToCart" type="button">Add to bag <span>↗</span></button></div></section></div>
+  <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartHeading" aria-hidden="true" inert><div class="cart-drawer-header"><div><p class="section-kicker">YOUR SELECTION</p><h2 id="cartHeading">Your bag <span id="cartHeaderCount">(0)</span></h2></div><button class="modal-close cart-close" type="button" aria-label="Close cart">×</button></div><div class="cart-items" id="cartItems"><p class="cart-empty">Your bag is waiting for its first find.</p></div><div class="cart-drawer-footer"><div class="subtotal-row"><span>Subtotal</span><strong id="cartSubtotal">₹0</strong></div><button class="button button-primary checkout-button" id="checkoutButton" type="button">Continue to checkout <span>↗</span></button><small>Checkout is a frontend demo; no payment is processed.</small></div></aside>
+  <div class="drawer-scrim" id="drawerScrim"></div>
+  <button class="back-to-top" id="backToTop" type="button" aria-label="Back to top">↑</button>
+</body>
+</html>

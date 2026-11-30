@@ -1,0 +1,766 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#08090b" />
+    <meta
+      name="description"
+      content="NEXSTEP — footwear, clothing and accessories for your next move."
+    />
+    <title>NEXSTEP — Step Into Your Next</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{% static 'store/css/style.css' %}?v=3" />
+    <script src="{% static 'store/js/main.js' %}?v=3" defer></script>
+  </head>
+  <body
+    id="pageTop"
+    data-cart-state-url="{% url 'store:cart_state' %}"
+    data-cart-add-url="{% url 'store:cart_add' %}"
+    data-cart-update-url="{% url 'store:cart_update' %}"
+    data-cart-remove-url="{% url 'store:cart_remove' %}"
+  >
+    <form id="csrfTokenForm" hidden>{% csrf_token %}</form>
+    <div class="nexstep-intro" id="nexstepIntro" aria-hidden="true">
+      <div class="intro-brand">
+        <span class="intro-mark" aria-hidden="true"
+          ><svg
+            viewBox="0 0 64 64"
+            role="img"
+            aria-label="NEXSTEP geometric N monogram"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M32 3.5 58 18.5v27L32 60.5 6 45.5v-27L32 3.5Z"
+              fill="rgba(200,16,46,.10)"
+              stroke="#ff3048"
+              stroke-width="3.2"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M17 46V18h8.2l13.6 17.1V18H47v28h-8.1L25.2 28.8V46H17Z"
+              fill="#f5f0ea"
+            />
+            <path
+              d="M17 46h8.2"
+              stroke="#ff3048"
+              stroke-width="2.2"
+              stroke-linecap="square"
+            /></svg></span
+        ><span>NEXSTEP</span><sup>™</sup>
+      </div>
+      <p>STEP INTO YOUR NEXT</p>
+      <div class="intro-track"><span></span></div>
+    </div>
+
+    <div class="custom-cursor" id="nexstepCursor" aria-hidden="true">
+      <span class="cursor-dot" id="nexstepCursorDot"></span>
+      <span class="cursor-ring" id="nexstepCursorRing"
+        ><span id="nexstepCursorLabel"></span
+      ></span>
+    </div>
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+    <div class="announcement-bar">
+      <span class="announcement-pulse"></span>
+      <span>THE NEXSTEP DROP IS LIVE</span>
+      <span class="announcement-divider">/</span>
+      <span>COMPLIMENTARY SHIPPING ON ORDERS ABOVE ₹999</span>
+    </div>
+
+    <header class="site-header" id="top">
+      <div class="header-inner">
+        <a class="brand" href="#top" aria-label="NEXSTEP home">
+          <span class="brand-symbol" aria-hidden="true"
+            ><svg
+              viewBox="0 0 64 64"
+              role="img"
+              aria-label="NEXSTEP geometric N monogram"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M32 3.5 58 18.5v27L32 60.5 6 45.5v-27L32 3.5Z"
+                fill="rgba(200,16,46,.10)"
+                stroke="#ff3048"
+                stroke-width="3.2"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M17 46V18h8.2l13.6 17.1V18H47v28h-8.1L25.2 28.8V46H17Z"
+                fill="#f5f0ea"
+              />
+              <path
+                d="M17 46h8.2"
+                stroke="#ff3048"
+                stroke-width="2.2"
+                stroke-linecap="square"
+              /></svg></span
+          ><span>NEXSTEP<sup>™</sup></span>
+        </a>
+
+        <button
+          class="icon-button mobile-menu-toggle"
+          id="mobileMenuToggle"
+          type="button"
+          aria-label="Open menu"
+          aria-controls="mainNav"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+
+        <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+          <a class="nav-link is-active" href="#home">Home</a>
+          <a class="nav-link" href="#products" data-show-all>Shop</a>
+          <a class="nav-link" href="#collections">Collections</a>
+          <a class="nav-link" href="#products" data-show-all>New arrivals</a>
+          <a class="nav-link nav-sale" href="#products" data-filter-link="sale"
+            >Sale <span>SALE</span></a
+          >
+          <a class="nav-link" href="#lookbook">Lookbook</a>
+          <a class="nav-link" href="{% url 'store:style_studio' %}">
+            Style Studio <span class="nav-new">NEW</span>
+          </a>
+        </nav>
+
+        <form class="header-search" id="searchForm" role="search">
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Search shoes, clothing and more…"
+            aria-label="Search products"
+          />
+          <button type="submit" aria-label="Search">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10.8" cy="10.8" r="6.5" />
+              <path d="m16 16 4.2 4.2" />
+            </svg>
+          </button>
+        </form>
+
+        <div class="header-actions">
+          <button
+            class="icon-button wishlist-button"
+            type="button"
+            aria-label="Show wishlist"
+            aria-pressed="false"
+            aria-controls="productGrid"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M20.5 8.8c0 5-8.5 10-8.5 10s-8.5-5-8.5-10a4.4 4.4 0 0 1 8.5-1.5 4.4 4.4 0 0 1 8.5 1.5Z"
+              />
+            </svg>
+            <span class="wishlist-count" id="wishlistCount" hidden>0</span>
+          </button>
+          <button
+            class="icon-button account-button"
+            type="button"
+            aria-label="Account"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="7.5" r="3.7" />
+              <path d="M4.8 20c.5-4 3-6 7.2-6s6.7 2 7.2 6Z" />
+            </svg>
+          </button>
+          <button
+            class="icon-button cart-button"
+            id="cartButton"
+            type="button"
+            aria-label="Shopping cart"
+            aria-controls="cartDrawer"
+            aria-expanded="false"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M3 4h2l2.1 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.4L22 8H6"
+              />
+              <circle cx="9.5" cy="20" r="1.1" />
+              <circle cx="18" cy="20" r="1.1" />
+            </svg>
+            <span class="cart-count" id="cartCount">0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" id="home" aria-label="Featured collection">
+        <div class="hero-grid-lines" aria-hidden="true"></div>
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> THE NEW COLLECTION — 2026</p>
+          <h1><span>COURT 01</span><strong>RETRO</strong></h1>
+          <p class="hero-description">
+            A fresh take on a court classic. Made to move with your everyday
+            rotation.
+          </p>
+          <div class="hero-buttons">
+            <a class="button button-primary" href="#products" data-show-all
+              >Shop the drop <span>↗</span></a
+            >
+            <a class="button button-ghost" href="#collections"
+              >Explore collection <span>↗</span></a
+            >
+          </div>
+          <div class="hero-stats">
+            <div><strong>100+</strong><span>Style combinations</span></div>
+            <i></i>
+            <div>
+              <strong>{{ products|length }}</strong><span>Featured picks</span>
+            </div>
+            <i></i>
+            <div>
+              <strong>4.9 <b>★</b></strong
+              ><span>Demo rating</span>
+            </div>
+          </div>
+        </div>
+        <div class="hero-visual" id="heroVisual">
+          <div class="hero-glow" aria-hidden="true"></div>
+          <div
+            class="hero-grid-orbit hero-grid-orbit-one"
+            aria-hidden="true"
+          ></div>
+          <div
+            class="hero-grid-orbit hero-grid-orbit-two"
+            aria-hidden="true"
+          ></div>
+          <span class="hero-number" aria-hidden="true">01</span>
+          <div class="hero-shoe-stage">
+            <img
+              class="hero-shoe"
+              id="heroShoe"
+              src="{% static 'store/images/hero-shoe-2d.webp' %}"
+              alt="White and black retro high-top sneaker"
+              fetchpriority="high"
+            />
+          </div>
+          <div class="hero-caption">
+            <span>01 / 01</span><span>THE COURT EDIT</span>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="category-section section-shell"
+        aria-labelledby="categoryHeading"
+      >
+        <div class="section-intro-block reveal-on-scroll">
+          <p class="section-kicker">FIND YOUR LANE</p>
+          <h2 id="categoryHeading">Shop by<br /><em>category.</em></h2>
+          <p>Start with the pieces that move you.</p>
+        </div>
+        <a
+          class="category-card category-shoes reveal-on-scroll"
+          href="#products"
+          data-category-link="shoes"
+        >
+          <img
+            src="https://images.pexels.com/photos/3214143/pexels-photo-3214143.jpeg?auto=compress&cs=tinysrgb&w=1200"
+            alt="Retro sneakers"
+            loading="lazy"
+          />
+          <span class="category-index">01 / FOOTWEAR</span
+          ><span class="category-copy"
+            ><strong>Shoes</strong
+            ><small>Sneakers, runners &amp; more</small></span
+          ><span class="category-arrow">↗</span>
+        </a>
+        <a
+          class="category-card category-clothing reveal-on-scroll"
+          href="#products"
+          data-category-link="clothing"
+        >
+          <img
+            src="https://images.pexels.com/photos/29600851/pexels-photo-29600851/free-photo-of-urban-fashion-portrait-in-city-street.jpeg?auto=compress&cs=tinysrgb&w=1200"
+            alt="Urban clothing style"
+            loading="lazy"
+          />
+          <span class="category-index">02 / APPAREL</span
+          ><span class="category-copy"
+            ><strong>Clothing</strong
+            ><small>Tees, hoodies &amp; layers</small></span
+          ><span class="category-arrow">↗</span>
+        </a>
+        <a
+          class="category-card category-accessories reveal-on-scroll"
+          href="#products"
+          data-category-link="accessories"
+        >
+          <img
+            src="https://images.pexels.com/photos/34479698/pexels-photo-34479698/free-photo-of-stylish-men-s-accessories-on-black-background.jpeg?auto=compress&cs=tinysrgb&w=1200"
+            alt="Minimal accessories"
+            loading="lazy"
+          />
+          <span class="category-index">03 / DETAILS</span
+          ><span class="category-copy"
+            ><strong>Accessories</strong
+            ><small>Caps, watches &amp; carry</small></span
+          ><span class="category-arrow">↗</span>
+        </a>
+      </section>
+
+      <div class="ticker-strip" aria-label="NEXSTEP brand statement">
+        <div class="ticker-track">
+          <span>MOVE WITH INTENT</span><b>✳</b
+          ><span>BUILT FOR THE EVERYDAY</span><b>✳</b><span>FIND YOUR NEXT</span
+          ><b>✳</b><span>MOVE WITH INTENT</span><b>✳</b
+          ><span>BUILT FOR THE EVERYDAY</span><b>✳</b><span>FIND YOUR NEXT</span
+          ><b>✳</b>
+        </div>
+      </div>
+
+      <section class="benefits-strip section-shell" aria-label="Store benefits">
+        <div class="benefit reveal-on-scroll">
+          <span>↗</span>
+          <div>
+            <strong>Free shipping</strong><small>On orders above ₹999</small>
+          </div>
+        </div>
+        <div class="benefit reveal-on-scroll">
+          <span>◇</span>
+          <div>
+            <strong>Easy cart flow</strong
+            ><small>Review and adjust your bag</small>
+          </div>
+        </div>
+        <div class="benefit reveal-on-scroll">
+          <span>↺</span>
+          <div>
+            <strong>Easy returns</strong><small>7-day demo policy</small>
+          </div>
+        </div>
+        <div class="benefit reveal-on-scroll">
+          <span>✧</span>
+          <div>
+            <strong>Curated picks</strong
+            ><small>Thoughtful everyday pieces</small>
+          </div>
+        </div>
+      </section>
+
+      <section class="collections-section section-shell" id="collections">
+        <div class="section-heading reveal-on-scroll">
+          <div>
+            <p class="section-kicker">THE NEXSTEP POINT OF VIEW</p>
+            <h2>Wear the<br /><em>moment.</em></h2>
+          </div>
+          <a class="text-link" href="#products" data-show-all
+            >Explore all products <span>↗</span></a
+          >
+        </div>
+        <div class="collection-grid">
+          <a
+            class="collection-card collection-street reveal-on-scroll"
+            href="#products"
+            data-category-link="clothing"
+            ><img
+              src="https://images.pexels.com/photos/30257624/pexels-photo-30257624/free-photo-of-stylish-man-in-urban-setting-wearing-hoodie.jpeg?auto=compress&cs=tinysrgb&w=1400"
+              alt="Streetwear styling"
+              loading="lazy"
+            /><span class="collection-shade"></span
+            ><span class="collection-copy"
+              ><small>THE CITY UNIFORM / 01</small
+              ><strong>Streetwear<br />essentials</strong
+              ><i>Explore clothing ↗</i></span
+            ></a
+          >
+          <a
+            class="collection-card collection-retro reveal-on-scroll"
+            href="#products"
+            data-category-link="shoes"
+            ><img
+              src="https://images.pexels.com/photos/10924183/pexels-photo-10924183.jpeg?auto=compress&cs=tinysrgb&w=1400"
+              alt="White sneaker detail"
+              loading="lazy"
+            /><span class="collection-shade"></span
+            ><span class="collection-copy"
+              ><small>COURT CULTURE / 02</small
+              ><strong>Retro<br />classics</strong
+              ><i>Explore footwear ↗</i></span
+            ></a
+          >
+          <a
+            class="collection-card collection-minimal reveal-on-scroll"
+            href="#products"
+            data-category-link="accessories"
+            ><img
+              src="https://images.pexels.com/photos/34479698/pexels-photo-34479698/free-photo-of-stylish-men-s-accessories-on-black-background.jpeg?auto=compress&cs=tinysrgb&w=1400"
+              alt="Minimal accessories"
+              loading="lazy"
+            /><span class="collection-shade"></span
+            ><span class="collection-copy"
+              ><small>THE FINISHING TOUCH / 03</small
+              ><strong>Minimal<br />details</strong
+              ><i>Explore accessories ↗</i></span
+            ></a
+          >
+        </div>
+      </section>
+
+      <section class="style-edit-section section-shell" id="lookbook">
+        <div class="style-edit-heading reveal-on-scroll">
+          <div>
+            <p class="section-kicker">NEXSTEP / ON PEOPLE</p>
+            <h2>The fit, <em>in motion.</em></h2>
+            <p>
+              Real-world styling inspiration across relaxed layers, clean
+              silhouettes and everyday footwear.
+            </p>
+          </div>
+          <span class="style-edit-index">STYLE STUDY / 026</span>
+        </div>
+        <div class="style-edit-grid">
+          {% for look in model_looks %}
+          <a
+            class="style-edit-card reveal-on-scroll"
+            href="#products"
+            data-category-link="{{ look.category }}"
+            data-scroll-parallax
+            aria-label="Explore {{ look.title }} styling"
+          >
+            <img
+              src="{{ look.image_url }}"
+              alt="{{ look.alt }}"
+              loading="lazy"
+              decoding="async"
+            /><span class="style-edit-shade"></span
+            ><span class="style-edit-copy"
+              ><small>{{ look.subtitle }}</small
+              ><strong>{{ look.title }}</strong><i>Explore the edit ↗</i></span
+            >
+          </a>
+          {% empty %}
+          <a
+            class="style-edit-card reveal-on-scroll"
+            href="#products"
+            data-category-link="clothing"
+            ><img
+              src="https://images.pexels.com/photos/29600851/pexels-photo-29600851/free-photo-of-urban-fashion-portrait-in-city-street.jpeg?auto=compress&cs=tinysrgb&w=1400"
+              alt="Streetwear outfit"
+              loading="lazy"
+            /><span class="style-edit-shade"></span
+            ><span class="style-edit-copy"
+              ><small>THE CITY UNIFORM / 01</small><strong>Street layers</strong
+              ><i>Explore clothing ↗</i></span
+            ></a
+          >
+          {% endfor %}
+        </div>
+        <p class="editorial-disclaimer">
+          Editorial styling inspiration only. Product imagery and availability
+          are shown separately.
+        </p>
+      </section>
+
+      <section class="products-section section-shell" id="products">
+        <div class="section-heading products-heading reveal-on-scroll">
+          <div>
+            <p class="section-kicker">THE LATEST ROTATION</p>
+            <h2>Fresh <em>arrivals.</em></h2>
+            <p class="section-description">
+              A considered mix of footwear, clothing and pieces that finish the
+              fit.
+            </p>
+          </div>
+          <div class="filter-tabs" role="group" aria-label="Filter products">
+            <button
+              class="filter-tab is-active"
+              type="button"
+              data-filter="all"
+            >
+              All pieces
+            </button>
+            <button class="filter-tab" type="button" data-filter="shoes">
+              Shoes
+            </button>
+            <button class="filter-tab" type="button" data-filter="clothing">
+              Clothing
+            </button>
+            <button class="filter-tab" type="button" data-filter="accessories">
+              Accessories
+            </button>
+            <button class="filter-tab" type="button" data-filter="sale">
+              Sale
+            </button>
+          </div>
+        </div>
+
+        <div class="product-grid" id="productGrid">
+          {% for product in products %}
+          <article
+            class="product-card reveal-on-scroll"
+            data-product-card
+            data-id="{{ product.id }}"
+            data-stock="{{ product.stock }}"
+            data-name="{{ product.name|lower|escape }}"
+            data-category="{{ product.category }}"
+            data-price="{{ product.price }}"
+            data-old-price="{{ product.old_price|default_if_none:'' }}"
+            data-description="{{ product.description|escape }}"
+            data-image="{{ product.image_url|escape }}"
+            data-type="{{ product.type|escape }}"
+            data-colours="{{ product.colours_json|escape }}"
+            data-sizes="{{ product.sizes_json|escape }}"
+          >
+            <div
+              class="product-image-wrap product-image-wrap--{{ product.category }}{% if product.image_fit == 'contain' %} product-image-wrap--contain{% endif %}"
+            >
+              {% if product.tag %}<span class="product-tag"
+                >{{ product.tag }}</span
+              >{% endif %}
+              <button
+                class="product-favorite"
+                type="button"
+                data-wishlist-toggle
+                data-product-id="{{ product.id }}"
+                aria-label="Add {{ product.name }} to wishlist"
+                aria-pressed="false"
+              >
+                ♡
+              </button>
+              <a
+                class="product-image-link"
+                href="{% url 'store:product_detail' slug=product.slug %}"
+                aria-label="View {{ product.name }} details"
+                ><img
+                  src="{{ product.image_url }}"
+                  alt="{{ product.name }}"
+                  loading="lazy"
+                  decoding="async"
+              /></a>
+              <button class="quick-view-button" type="button" data-quick-view>
+                Quick view <span>↗</span>
+              </button>
+            </div>
+            <div class="product-meta">
+              <div>
+                <span class="product-type">{{ product.type }}</span
+                ><a
+                  class="product-title-link"
+                  href="{% url 'store:product_detail' slug=product.slug %}"
+                  ><h3>{{ product.name }}</h3></a
+                >
+              </div>
+              <strong>₹{{ product.price_display }}</strong>
+            </div>
+            {% if product.old_price %}
+            <p class="old-price">₹{{ product.old_price_display }}</p>
+            {% else %}
+            <p class="old-price old-price-empty">&nbsp;</p>
+            {% endif %}
+            <a
+              class="product-detail-link"
+              href="{% url 'store:product_detail' slug=product.slug %}"
+              >View full details <span>↗</span></a
+            >
+          </article>
+          {% empty %}
+          <div class="catalog-empty">
+            <p class="section-kicker">COMING SOON</p>
+            <h3>The next rotation is on its way.</h3>
+            <p>Add active products in your Django admin to show them here.</p>
+          </div>
+          {% endfor %}
+        </div>
+        <p class="empty-state" id="emptyState" hidden>
+          No products match that search. Try another keyword or category.
+        </p>
+      </section>
+
+      <section class="campaign-section section-shell">
+        <div class="campaign-image reveal-on-scroll">
+          <img
+            src="https://images.pexels.com/photos/15826885/pexels-photo-15826885/free-photo-of-men-wearing-urban-fashion.jpeg?auto=compress&cs=tinysrgb&w=1400"
+            alt="Urban streetwear styling"
+            loading="lazy"
+          /><span>NEXSTEP / CAMPAIGN 026</span>
+        </div>
+        <div class="campaign-copy reveal-on-scroll">
+          <p class="section-kicker">DRESS FOR YOUR OWN DIRECTION</p>
+          <h2>Not just<br />a look.<br /><em>A point of view.</em></h2>
+          <p>
+            Build a rotation around the pieces you actually reach for. Strong
+            silhouettes, everyday layers and the details that make it yours.
+          </p>
+          <a class="button button-primary" href="#products" data-show-all
+            >Shop the collection <span>↗</span></a
+          >
+        </div>
+      </section>
+
+      <section class="editorial-note section-shell" id="about">
+        <span class="editorial-index reveal-on-scroll">N / 026</span>
+        <div class="editorial-title reveal-on-scroll">
+          <p class="section-kicker">A NOTE FROM NEXSTEP</p>
+          <h2>Style moves.<br /><em>You move it.</em></h2>
+        </div>
+        <p class="editorial-text reveal-on-scroll">
+          NEXSTEP brings shoes, clothing and accessories into one considered
+          space. Find the pieces that feel like you, then take them somewhere
+          new.
+        </p>
+        <a
+          class="editorial-back reveal-on-scroll"
+          href="#pageTop"
+          data-scroll-top
+          >Back to the beginning <span>↑</span></a
+        >
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-main section-shell">
+        <div>
+          <a class="brand brand-footer" href="#pageTop" data-scroll-top
+            ><span class="brand-symbol" aria-hidden="true"
+              ><svg
+                viewBox="0 0 64 64"
+                role="img"
+                aria-label="NEXSTEP geometric N monogram"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M32 3.5 58 18.5v27L32 60.5 6 45.5v-27L32 3.5Z"
+                  fill="rgba(200,16,46,.10)"
+                  stroke="#ff3048"
+                  stroke-width="3.2"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M17 46V18h8.2l13.6 17.1V18H47v28h-8.1L25.2 28.8V46H17Z"
+                  fill="#f5f0ea"
+                />
+                <path
+                  d="M17 46h8.2"
+                  stroke="#ff3048"
+                  stroke-width="2.2"
+                  stroke-linecap="square"
+                /></svg></span
+            ><span>NEXSTEP<sup>™</sup></span></a
+          >
+          <p>
+            Step into your next. Footwear, clothing and accessories for the way
+            forward.
+          </p>
+        </div>
+        <div class="footer-links">
+          <a href="#products" data-show-all>Shop all</a
+          ><a href="#collections">Collections</a><a href="#lookbook">Lookbook</a
+          ><a href="#about">About NEXSTEP</a>
+        </div>
+      </div>
+      <div class="footer-bottom section-shell">
+        <span>© 2026 NEXSTEP. All rights reserved.</span
+        ><span
+          >Demo storefront · Checkout is not connected to a payment
+          provider.</span
+        ><button id="backToTopFooter" type="button">Back to top ↑</button>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <div class="modal-backdrop" id="quickViewModal" aria-hidden="true">
+      <section
+        class="quick-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalProductName"
+      >
+        <button class="modal-close" type="button" aria-label="Close quick view">
+          ×
+        </button>
+        <div class="modal-image">
+          <img id="modalImage" src="" alt="Selected product" />
+        </div>
+        <div class="modal-content">
+          <p class="section-kicker">NEXSTEP SELECT</p>
+          <span class="modal-type" id="modalType"></span>
+          <h2 id="modalProductName"></h2>
+          <p class="modal-price" id="modalPrice"></p>
+          <p class="modal-description" id="modalDescription"></p>
+          <div class="modal-option" id="modalSizeOption">
+            <div class="option-heading">
+              <strong>Choose size</strong><span>Select your fit</span>
+            </div>
+            <div class="size-options" id="modalSizeOptions"></div>
+          </div>
+          <div class="modal-option">
+            <div class="option-heading">
+              <strong>Available colour</strong
+              ><span id="modalColourLabel"></span>
+            </div>
+            <div class="colour-options" id="modalColourOptions"></div>
+          </div>
+          <button
+            class="button button-primary modal-add"
+            id="modalAddToCart"
+            type="button"
+          >
+            Add to bag <span>↗</span>
+          </button>
+          <p class="modal-note">Free shipping over ₹999 · Demo 7-day returns</p>
+        </div>
+      </section>
+    </div>
+
+    <aside
+      class="cart-drawer"
+      id="cartDrawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cartHeading"
+      aria-hidden="true"
+      inert
+    >
+      <div class="cart-drawer-header">
+        <div>
+          <p class="section-kicker">YOUR SELECTION</p>
+          <h2 id="cartHeading">
+            Your bag <span id="cartHeaderCount">(0)</span>
+          </h2>
+        </div>
+        <button
+          class="modal-close cart-close"
+          type="button"
+          aria-label="Close cart"
+        >
+          ×
+        </button>
+      </div>
+      <div class="cart-items" id="cartItems">
+        <p class="cart-empty">Your bag is waiting for its first find.</p>
+      </div>
+      <div class="cart-drawer-footer">
+        <div class="subtotal-row">
+          <span>Subtotal</span><strong id="cartSubtotal">₹0</strong>
+        </div>
+        <button
+          class="button button-primary checkout-button"
+          id="checkoutButton"
+          type="button"
+        >
+          Continue to checkout <span>↗</span></button
+        ><small>Checkout is a frontend demo; no payment is processed.</small>
+      </div>
+    </aside>
+    <div class="drawer-scrim" id="drawerScrim"></div>
+    <button
+      class="back-to-top"
+      id="backToTop"
+      type="button"
+      aria-label="Back to top"
+    >
+      ↑
+    </button>
+  </body>
+</html>

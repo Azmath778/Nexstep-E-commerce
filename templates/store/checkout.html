@@ -1,0 +1,300 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NEXSTEP | Checkout</title>
+    <link rel="stylesheet" href="{% static 'store/css/style.css' %}" />
+    <style>
+      .checkout-page {
+        min-height: 100vh;
+        padding: 50px 6%;
+        background: #08090b;
+        color: #eee8e2;
+      }
+
+      .checkout-container {
+        max-width: 1100px;
+        margin: auto;
+      }
+
+      .checkout-heading {
+        margin-bottom: 35px;
+      }
+
+      .checkout-heading h1 {
+        font-size: clamp(32px, 5vw, 52px);
+        margin: 10px 0;
+      }
+
+      .checkout-grid {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 25px;
+      }
+
+      .checkout-card {
+        background: #121317;
+        border: 1px solid #292a2e;
+        border-radius: 14px;
+        padding: 25px;
+      }
+
+      .checkout-card h2 {
+        margin: 0 0 22px;
+        font-size: 21px;
+      }
+
+      .checkout-fields {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+
+      .checkout-field.full {
+        grid-column: 1 / -1;
+      }
+
+      .checkout-field label {
+        display: block;
+        margin-bottom: 7px;
+        font-size: 13px;
+        color: #c5beb8;
+      }
+
+      .checkout-field input,
+      .checkout-field textarea {
+        width: 100%;
+        padding: 13px;
+        background: #08090b;
+        color: #fff;
+        border: 1px solid #37383d;
+        border-radius: 7px;
+        font: inherit;
+        box-sizing: border-box;
+      }
+
+      .checkout-field textarea {
+        min-height: 85px;
+        resize: vertical;
+      }
+
+      .checkout-error {
+        background: #351316;
+        color: #ff9ba2;
+        padding: 13px;
+        margin-bottom: 18px;
+        border-radius: 7px;
+      }
+
+      .checkout-item {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 13px 0;
+        border-bottom: 1px solid #292a2e;
+      }
+
+      .checkout-item small {
+        display: block;
+        color: #aaa39d;
+        margin-top: 5px;
+      }
+
+      .checkout-total {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 22px;
+        font-size: 19px;
+        font-weight: 700;
+      }
+
+      .checkout-payment {
+        margin-top: 23px;
+        padding: 15px;
+        border: 1px solid #37383d;
+        border-radius: 8px;
+      }
+
+      .checkout-submit {
+        width: 100%;
+        margin-top: 20px;
+        padding: 16px;
+        background: #e21c2b;
+        color: white;
+        border: 0;
+        border-radius: 7px;
+        font-weight: 700;
+        font-size: 15px;
+        cursor: pointer;
+      }
+
+      .checkout-back {
+        display: inline-block;
+        margin-top: 20px;
+        color: #eee8e2;
+      }
+
+      @media (max-width: 750px) {
+        .checkout-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .checkout-fields {
+          grid-template-columns: 1fr;
+        }
+
+        .checkout-field.full {
+          grid-column: auto;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="checkout-page">
+      <div class="checkout-container">
+        <div class="checkout-heading">
+          <p>NEXSTEP / YOUR BAG</p>
+          <h1>Checkout.</h1>
+          <p>Complete your delivery details to place your order.</p>
+        </div>
+
+        {% if error %}
+        <div class="checkout-error">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST" action="/checkout/place-order/">
+          {% csrf_token %}
+
+          <div class="checkout-grid">
+            <section class="checkout-card">
+              <h2>Delivery information</h2>
+
+              <div class="checkout-fields">
+                <div class="checkout-field full">
+                  <label>Full name *</label>
+                  <input
+                    type="text"
+                    name="customer_name"
+                    value="{{ request.POST.customer_name|default:'' }}"
+                    required
+                  />
+                </div>
+
+                <div class="checkout-field">
+                  <label>Email address</label>
+                  <input
+                    type="email"
+                    name="email"
+                    value="{{ request.POST.email|default:'' }}"
+                  />
+                </div>
+
+                <div class="checkout-field">
+                  <label>Phone number *</label>
+                  <input
+                    type="tel"
+                    name="phone"
+                    value="{{ request.POST.phone|default:'' }}"
+                    required
+                  />
+                </div>
+
+                <div class="checkout-field full">
+                  <label>Full delivery address *</label>
+                  <textarea name="address_line" required>
+{{ request.POST.address_line|default:'' }}</textarea
+                  >
+                </div>
+
+                <div class="checkout-field">
+                  <label>City *</label>
+                  <input
+                    type="text"
+                    name="city"
+                    value="{{ request.POST.city|default:'' }}"
+                    required
+                  />
+                </div>
+
+                <div class="checkout-field">
+                  <label>State *</label>
+                  <input
+                    type="text"
+                    name="state"
+                    value="{{ request.POST.state|default:'' }}"
+                    required
+                  />
+                </div>
+
+                <div class="checkout-field">
+                  <label>PIN code *</label>
+                  <input
+                    type="text"
+                    name="postal_code"
+                    value="{{ request.POST.postal_code|default:'' }}"
+                    required
+                  />
+                </div>
+
+                <div class="checkout-field full">
+                  <label>Order notes (optional)</label>
+                  <textarea name="notes">
+{{ request.POST.notes|default:'' }}</textarea
+                  >
+                </div>
+              </div>
+
+              <div class="checkout-payment">
+                <strong>Payment method</strong>
+                <p>Cash on Delivery (COD)</p>
+                <small>Pay when your order is delivered.</small>
+              </div>
+            </section>
+
+            <section class="checkout-card">
+              <h2>Your order</h2>
+
+              {% for item in items %}
+              <div class="checkout-item">
+                <div>
+                  <strong>{{ item.product.name }}</strong>
+                  <small>
+                    Quantity: {{ item.quantity }} | Size: {{ item.selected_size
+                    }} | Colour: {{ item.selected_colour }}
+                  </small>
+                </div>
+
+                <strong>
+                  ₹{{ item.product.price }} × {{ item.quantity }}
+                </strong>
+              </div>
+              {% endfor %}
+
+              <div class="checkout-total">
+                <span>Subtotal</span>
+                <span>₹{{ subtotal }}</span>
+              </div>
+
+              <div class="checkout-item">
+                <span>Shipping</span>
+                <span>FREE</span>
+              </div>
+
+              <div class="checkout-total">
+                <span>Total</span>
+                <span>₹{{ total }}</span>
+              </div>
+
+              <button class="checkout-submit" type="submit">PLACE ORDER</button>
+            </section>
+          </div>
+        </form>
+
+        <a class="checkout-back" href="/">← Continue shopping</a>
+      </div>
+    </main>
+  </body>
+</html>
