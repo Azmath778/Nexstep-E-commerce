@@ -43,6 +43,24 @@ CSRF_TRUSTED_ORIGINS = [
     ).split(",")
     if origin.strip()
 ]
+# Automatically recognise Vercel deployment domains.
+VERCEL_HOST_VARIABLES = (
+    "VERCEL_URL",
+    "VERCEL_PROJECT_PRODUCTION_URL",
+    "VERCEL_BRANCH_URL",
+)
+
+for variable in VERCEL_HOST_VARIABLES:
+    vercel_host = os.environ.get(variable)
+
+    if vercel_host:
+        if vercel_host not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(vercel_host)
+
+        vercel_origin = f"https://{vercel_host}"
+
+        if vercel_origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(vercel_origin)
 
 INSTALLED_APPS = [
     "django.contrib.admin",
