@@ -194,21 +194,23 @@ def cart_add(request):
 
     if data is None:
         return JsonResponse(
-            {
-                "ok": False,
-                "error": "Invalid request data.",
-            },
+            {"ok": False, "error": "Invalid request data."},
             status=400,
         )
 
     product_id = str(data.get("product_id", "")).strip()
 
+    # Lock the cart first, matching checkout's locking order.
+    cart = get_session_cart(request)
+
+    cart = Cart.objects.select_for_update().get(
+        pk=cart.pk
+    )
+
+    # Lock the product only after locking the cart.
     product = (
         Product.objects.select_for_update()
-        .filter(
-            pk=product_id,
-            is_active=True,
-        )
+        .filter(pk=product_id, is_active=True)
         .first()
     )
 
@@ -230,13 +232,10 @@ def cart_add(request):
             status=409,
         )
 
-    # Validate available sizes.
     valid_sizes = [
-        str(value)
-        for value in (product.sizes or [])
+        str(value) for value in (product.sizes or [])
     ]
 
-    # Validate available colours.
     valid_colours = [
         str(
             value.get("name", "")
@@ -278,14 +277,16 @@ def cart_add(request):
             status=400,
         )
 
-    cart = get_session_cart(request)
-
-    item = CartItem.objects.filter(
-        cart=cart,
-        product=product,
-        selected_size=selected_size,
-        selected_colour=selected_colour,
-    ).first()
+    item = (
+        CartItem.objects.select_for_update()
+        .filter(
+            cart=cart,
+            product=product,
+            selected_size=selected_size,
+            selected_colour=selected_colour,
+        )
+        .first()
+    )
 
     current_quantity = item.quantity if item else 0
 
@@ -300,11 +301,9 @@ def cart_add(request):
 
     if item:
         item.quantity += 1
-
         item.save(
             update_fields=["quantity", "updated_at"]
         )
-
     else:
         CartItem.objects.create(
             cart=cart,
@@ -328,48 +327,70 @@ def cart_update(request):
 
     if data is None:
         return JsonResponse(
-            {
-                "ok": False,
-                "error": "Invalid request data.",
-            },
+            {"ok": False, "error": "Invalid request data."},
+            status=400,
+        )
+
+    raw_item_id = data.get("item_id")
+    raw_quantity = data.get("quantity")
+
+    # Reject booleans and decimal values.
+    if (
+        isinstance(raw_item_id, (bool, float))
+        or isinstance(raw_quantity, (bool, float))
+    ):
+        return JsonResponse(
+            {"ok": False, "error": "Invalid cart item or quantity."},
             status=400,
         )
 
     try:
-        item_id = int(data.get("item_id"))
-        quantity = int(data.get("quantity"))
-
+        item_id = int(raw_item_id)
+        quantity = int(raw_quantity)
     except (TypeError, ValueError):
         return JsonResponse(
-            {
-                "ok": False,
-                "error": "Invalid cart item or quantity.",
-            },
+            {"ok": False, "error": "Invalid cart item or quantity."},
             status=400,
         )
 
-    if quantity < 0 or quantity > 99:
+    if item_id < 1 or quantity < 0 or quantity > 99:
         return JsonResponse(
-            {
-                "ok": False,
-                "error": "Quantity must be between 0 and 99.",
-            },
+            {"ok": False, "error": "Invalid item or quantity."},
             status=400,
         )
 
+    # Lock the cart first.
     cart = get_session_cart(request)
+    cart = Cart.objects.select_for_update().get(pk=cart.pk)
 
-    item = get_object_or_404(
-        CartItem,
-        pk=item_id,
-        cart=cart,
+    # Only access items belonging to this customer's cart.
+    item = (
+        CartItem.objects.select_for_update()
+        .filter(pk=item_id, cart=cart)
+        .first()
     )
+
+    if item is None:
+        return JsonResponse(
+            {"ok": False, "error": "Cart item not found."},
+            status=404,
+        )
 
     if quantity == 0:
         item.delete()
-
     else:
-        if quantity > item.product.stock:
+        product = Product.objects.select_for_update().filter(
+            pk=item.product_id,
+            is_active=True,
+        ).first()
+
+        if product is None:
+            return JsonResponse(
+                {"ok": False, "error": "This product is no longer available."},
+                status=409,
+            )
+
+        if quantity > product.stock:
             return JsonResponse(
                 {
                     "ok": False,
@@ -379,49 +400,64 @@ def cart_update(request):
             )
 
         item.quantity = quantity
-
-        item.save(
-            update_fields=["quantity", "updated_at"]
-        )
+        item.save(update_fields=["quantity", "updated_at"])
 
     return JsonResponse(cart_response(cart))
-
 
 # --------------------------------------------------
 # REMOVE PRODUCT FROM CART
 # --------------------------------------------------
 
 @require_POST
+@transaction.atomic
 def cart_remove(request):
     data = read_json(request)
 
     if data is None:
         return JsonResponse(
-            {
-                "ok": False,
-                "error": "Invalid request data.",
-            },
+            {"ok": False, "error": "Invalid request data."},
+            status=400,
+        )
+
+    raw_item_id = data.get("item_id")
+
+    if isinstance(raw_item_id, (bool, float)):
+        return JsonResponse(
+            {"ok": False, "error": "Invalid cart item."},
             status=400,
         )
 
     try:
-        item_id = int(data.get("item_id"))
-
+        item_id = int(raw_item_id)
     except (TypeError, ValueError):
         return JsonResponse(
-            {
-                "ok": False,
-                "error": "Invalid cart item.",
-            },
+            {"ok": False, "error": "Invalid cart item."},
             status=400,
         )
 
-    cart = get_session_cart(request)
+    if item_id < 1:
+        return JsonResponse(
+            {"ok": False, "error": "Invalid cart item."},
+            status=400,
+        )
 
-    CartItem.objects.filter(
-        pk=item_id,
-        cart=cart,
-    ).delete()
+    # Lock the cart before modifying its items.
+    cart = get_session_cart(request)
+    cart = Cart.objects.select_for_update().get(pk=cart.pk)
+
+    item = (
+        CartItem.objects.select_for_update()
+        .filter(pk=item_id, cart=cart)
+        .first()
+    )
+
+    if item is None:
+        return JsonResponse(
+            {"ok": False, "error": "Cart item not found."},
+            status=404,
+        )
+
+    item.delete()
 
     return JsonResponse(cart_response(cart))
 # --------------------------------------------------

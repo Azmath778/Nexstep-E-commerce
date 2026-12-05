@@ -1,4 +1,7 @@
 from django.db import transaction
+import re
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_POST
 
@@ -80,12 +83,62 @@ def place_order(request):
             "store/checkout.html",
             checkout_context(cart, "Please complete all required fields."),
         )
+    # Validate customer details on the server
+    if len(customer_name) > 160:
+        error = "Name must be 160 characters or fewer."
 
-    if len(phone) < 7 or len(phone) > 20:
+    elif len(email) > 254:
+        error = "Email address is too long."
+
+    elif email:
+        try:
+            validate_email(email)
+        except ValidationError:
+            error = "Please enter a valid email address."
+        else:
+            error = None
+    else:
+        error = None
+
+    if error:
+        return render(
+            request,
+            "store/checkout.html",
+            checkout_context(cart, error),
+        )
+
+    # Validate phone number
+    phone_digits = re.sub(r"\D", "", phone)
+
+    if (
+        not re.fullmatch(r"[0-9+\-\s()]{7,20}", phone)
+        or not 7 <= len(phone_digits) <= 15
+    ):
         return render(
             request,
             "store/checkout.html",
             checkout_context(cart, "Please enter a valid phone number."),
+        )
+
+    # Validate Indian PIN code
+    if not re.fullmatch(r"[1-9][0-9]{5}", postal_code):
+        return render(
+            request,
+            "store/checkout.html",
+            checkout_context(cart, "Please enter a valid 6-digit PIN code."),
+        )
+
+    # Limit unnecessarily long address and notes
+    if (
+        len(city) > 100
+        or len(state) > 100
+        or len(address_line) > 500
+        or len(notes) > 1000
+    ):
+        return render(
+            request,
+            "store/checkout.html",
+            checkout_context(cart, "One or more address fields are too long."),
         )
 
     try:

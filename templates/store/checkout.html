@@ -288,7 +288,9 @@
                 <span>₹{{ total }}</span>
               </div>
 
-              <button class="checkout-submit" type="submit">PLACE ORDER</button>
+              <button class="checkout-submit" type="submit">
+                <span class="submit-text">PLACE ORDER</span>
+              </button>
             </section>
           </div>
         </form>
@@ -296,5 +298,22 @@
         <a class="checkout-back" href="/">← Continue shopping</a>
       </div>
     </main>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const form = document.querySelector(
+          'form[action="/checkout/place-order/"]',
+        );
+        const button = form?.querySelector('button[type="submit"]');
+
+        if (!form || !button) return;
+
+        form.addEventListener("submit", function () {
+          if (!form.checkValidity()) return;
+
+          button.disabled = true;
+          button.querySelector(".submit-text").textContent = "PLACING ORDER...";
+        });
+      });
+    </script>
   </body>
 </html>
